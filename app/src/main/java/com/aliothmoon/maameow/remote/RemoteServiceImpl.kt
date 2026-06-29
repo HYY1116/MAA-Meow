@@ -234,6 +234,22 @@ class RemoteServiceImpl : RemoteService.Stub() {
         }
     }
 
+    override fun keyDown(keyCode: Int) {
+        if (virtualDisplayMode.get() == DisplayMode.PRIMARY) return
+        val displayId = VirtualDisplayManager.getDisplayId()
+        if (displayId != DefaultDisplayConfig.DISPLAY_NONE) {
+            InputControlUtils.keyDown(keyCode, displayId)
+        }
+    }
+
+    override fun keyUp(keyCode: Int) {
+        if (virtualDisplayMode.get() == DisplayMode.PRIMARY) return
+        val displayId = VirtualDisplayManager.getDisplayId()
+        if (displayId != DefaultDisplayConfig.DISPLAY_NONE) {
+            InputControlUtils.keyUp(keyCode, displayId)
+        }
+    }
+
     override fun setDisplayPower(on: Boolean) {
         PowerController.setDisplayPower(on)
     }
