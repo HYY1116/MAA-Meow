@@ -169,6 +169,26 @@ public final class InputControlUtils {
         if (text == null || text.isEmpty()) {
             return true;
         }
+
+        long eventTime = SystemClock.uptimeMillis();
+        KeyEvent textEvent = new KeyEvent(
+                eventTime,
+                eventTime,
+                KeyEvent.ACTION_MULTIPLE,
+                KeyEvent.KEYCODE_UNKNOWN,
+                0,
+                0,
+                KeyCharacterMap.VIRTUAL_KEYBOARD,
+                0,
+                0,
+                InputDevice.SOURCE_KEYBOARD,
+                text
+        );
+        if (setDisplayId(textEvent, displayId)
+                && getManager().injectInputEvent(textEvent, InputManager.INJECT_INPUT_EVENT_MODE_WAIT_FOR_FINISH)) {
+            return true;
+        }
+
         KeyEvent[] events = KeyCharacterMap.load(KeyCharacterMap.VIRTUAL_KEYBOARD).getEvents(text.toCharArray());
         if (events == null) {
             return false;
