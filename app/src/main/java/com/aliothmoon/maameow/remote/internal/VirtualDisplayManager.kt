@@ -10,6 +10,7 @@ import com.aliothmoon.maameow.constant.DefaultDisplayConfig
 import com.aliothmoon.maameow.constant.DefaultDisplayConfig.VD_NAME
 import com.aliothmoon.maameow.third.Ln
 import com.aliothmoon.maameow.third.wrappers.ServiceManager
+import com.aliothmoon.maameow.third.wrappers.WindowManager
 import java.util.concurrent.atomic.AtomicInteger
 import java.util.concurrent.atomic.AtomicReference
 
@@ -147,6 +148,11 @@ object VirtualDisplayManager {
             ", rotation=${d.rotation}" +
             ", flags=0x${flags.toString(16)}"
         )
+
+        runCatching {
+            wm.setDisplayImePolicy(vdId, WindowManager.DISPLAY_IME_POLICY_LOCAL)
+            Ln.i("setDisplayImePolicy($vdId, LOCAL) applied")
+        }.onFailure { e -> Ln.w("setDisplayImePolicy failed: ${e.message}") }
 
         if (d.rotation != Surface.ROTATION_0) {
             // 所有旋转非零的情况都先尝试 freezeRotation
