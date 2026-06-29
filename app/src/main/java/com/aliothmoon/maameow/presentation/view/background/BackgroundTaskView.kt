@@ -10,6 +10,7 @@ import android.view.SurfaceHolder
 import android.view.SurfaceView
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.text.BasicTextField
 import android.widget.Toast
 import androidx.activity.compose.BackHandler
 
@@ -106,6 +107,7 @@ import androidx.compose.ui.input.key.type
 import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.unit.Dp
 import com.aliothmoon.maameow.domain.service.AppWatchdog
 import com.aliothmoon.maameow.overlay.screensaver.ScreenSaverOverlayManager
@@ -123,6 +125,7 @@ import androidx.compose.material.icons.filled.TouchApp
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.focusable
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.vector.ImageVector
 
 import androidx.compose.runtime.rememberUpdatedState
@@ -606,6 +609,8 @@ fun BackgroundTaskView(
         if (state.isFullscreenMonitor) {
             val activity = context as? Activity
             val virtualDisplayFocusRequester = remember { FocusRequester() }
+            val keyboardBridgeFocusRequester = remember { FocusRequester() }
+            var keyboardBridgeValue by remember { mutableStateOf(TextFieldValue("")) }
 
             DisposableEffect(Unit) {
                 val window = activity?.window
@@ -631,7 +636,7 @@ fun BackgroundTaskView(
             }
 
             LaunchedEffect(Unit) {
-                virtualDisplayFocusRequester.requestFocus()
+                keyboardBridgeFocusRequester.requestFocus()
                 val current = activity?.resources?.configuration?.orientation
                 if (current != Configuration.ORIENTATION_LANDSCAPE) {
                     activity?.requestedOrientation =
@@ -677,7 +682,7 @@ fun BackgroundTaskView(
                                 ) { vx, vy ->
                                     when (event.type) {
                                         PointerEventType.Press -> {
-                                            virtualDisplayFocusRequester.requestFocus()
+                                            keyboardBridgeFocusRequester.requestFocus()
                                             viewModel.onTouchDown(vx, vy)
                                         }
                                         PointerEventType.Move -> {
@@ -695,6 +700,22 @@ fun BackgroundTaskView(
                     }, contentAlignment = Alignment.Center
             ) {
                 previewContent()
+
+                BasicTextField(
+                    value = keyboardBridgeValue,
+                    onValueChange = { newValue ->
+                        val inserted = newValue.text.removePrefix(keyboardBridgeValue.text)
+                        if (inserted.isNotEmpty()) {
+                            viewModel.onTextInput(inserted)
+                        }
+                        keyboardBridgeValue = TextFieldValue("")
+                    },
+                    modifier = Modifier
+                        .align(Alignment.TopStart)
+                        .focusRequester(keyboardBridgeFocusRequester),
+                    cursorBrush = SolidColor(Color.Transparent),
+                    textStyle = MaterialTheme.typography.bodySmall.copy(color = Color.Transparent)
+                )
 
                 IconButton(
                     onClick = { viewModel.onToggleFullscreenMonitor() },

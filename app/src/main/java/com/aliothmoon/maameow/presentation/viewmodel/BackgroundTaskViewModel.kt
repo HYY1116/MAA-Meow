@@ -257,6 +257,14 @@ class BackgroundTaskViewModel(
         }
     }
 
+    fun onTextInput(text: String) {
+        runCatching {
+            RemoteServiceManager.getInstanceOrNull()?.inputText(text)
+        }.onFailure {
+            Timber.e(it, "inputText failed")
+        }
+    }
+
     fun onScreenOff() {
         runCatching {
             hardwareScreenOffManager.activate()

@@ -250,6 +250,14 @@ class RemoteServiceImpl : RemoteService.Stub() {
         }
     }
 
+    override fun inputText(text: String?) {
+        if (virtualDisplayMode.get() == DisplayMode.PRIMARY || text.isNullOrEmpty()) return
+        val displayId = VirtualDisplayManager.getDisplayId()
+        if (displayId != DefaultDisplayConfig.DISPLAY_NONE) {
+            InputControlUtils.text(text, displayId)
+        }
+    }
+
     override fun setDisplayPower(on: Boolean) {
         PowerController.setDisplayPower(on)
     }

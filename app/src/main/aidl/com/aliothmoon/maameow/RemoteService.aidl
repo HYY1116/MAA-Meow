@@ -47,6 +47,8 @@ interface RemoteService {
 
     oneway void keyUp(int keyCode) = 33;
 
+    oneway void inputText(String text) = 34;
+
     oneway void setDisplayPower(boolean on) = 20;
 
     oneway void setPlayAudioOpAllowed(String packageName, boolean isAllowed) = 21;

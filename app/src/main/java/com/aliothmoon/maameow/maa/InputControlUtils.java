@@ -5,6 +5,7 @@ import android.os.RemoteException;
 import android.os.SystemClock;
 import android.view.InputDevice;
 import android.view.InputEvent;
+import android.view.KeyCharacterMap;
 import android.view.KeyEvent;
 import android.view.MotionEvent;
 
@@ -162,5 +163,29 @@ public final class InputControlUtils {
         }
 
         return getManager().injectInputEvent(keyEvent, InputManager.INJECT_INPUT_EVENT_MODE_ASYNC);
+    }
+
+    public static boolean text(String text, int displayId) {
+        if (text == null || text.isEmpty()) {
+            return true;
+        }
+        KeyEvent[] events = KeyCharacterMap.load(KeyCharacterMap.VIRTUAL_KEYBOARD).getEvents(text.toCharArray());
+        if (events == null) {
+            return false;
+        }
+        boolean result = true;
+        for (KeyEvent event : events) {
+            KeyEvent displayEvent = KeyEvent.changeTimeRepeat(event, SystemClock.uptimeMillis(), event.getRepeatCount());
+            if (!setDisplayId(displayEvent, displayId)) {
+                return false;
+            }
+            result &= getManager().injectInputEvent(
+                    displayEvent,
+                    displayEvent.getAction() == KeyEvent.ACTION_DOWN
+                            ? InputManager.INJECT_INPUT_EVENT_MODE_WAIT_FOR_FINISH
+                            : InputManager.INJECT_INPUT_EVENT_MODE_ASYNC
+            );
+        }
+        return result;
     }
 }
