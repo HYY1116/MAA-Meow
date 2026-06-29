@@ -241,6 +241,22 @@ class BackgroundTaskViewModel(
         }
     }
 
+    fun onKeyDown(keyCode: Int) {
+        runCatching {
+            RemoteServiceManager.getInstanceOrNull()?.keyDown(keyCode)
+        }.onFailure {
+            Timber.e(it, "keyDown failed: keyCode=$keyCode")
+        }
+    }
+
+    fun onKeyUp(keyCode: Int) {
+        runCatching {
+            RemoteServiceManager.getInstanceOrNull()?.keyUp(keyCode)
+        }.onFailure {
+            Timber.e(it, "keyUp failed: keyCode=$keyCode")
+        }
+    }
+
     fun onScreenOff() {
         runCatching {
             hardwareScreenOffManager.activate()

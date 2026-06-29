@@ -99,6 +99,10 @@ import com.aliothmoon.maameow.presentation.viewmodel.CopilotViewModel
 import com.aliothmoon.maameow.presentation.viewmodel.ToolboxViewModel
 import com.aliothmoon.maameow.data.preferences.AppSettingsManager
 import com.aliothmoon.maameow.manager.PermissionManager
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.nativeKeyEvent
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.type
 import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalFocusManager
@@ -642,6 +646,21 @@ fun BackgroundTaskView(
                     .fillMaxSize()
                     .focusRequester(virtualDisplayFocusRequester)
                     .focusable()
+                    .onPreviewKeyEvent { event ->
+                        when (event.type) {
+                            KeyEventType.KeyDown -> {
+                                viewModel.onKeyDown(event.nativeKeyEvent.keyCode)
+                                true
+                            }
+
+                            KeyEventType.KeyUp -> {
+                                viewModel.onKeyUp(event.nativeKeyEvent.keyCode)
+                                true
+                            }
+
+                            else -> false
+                        }
+                    }
                     .background(Color.Black)
                     .pointerInput(Unit) {
                         awaitPointerEventScope {
