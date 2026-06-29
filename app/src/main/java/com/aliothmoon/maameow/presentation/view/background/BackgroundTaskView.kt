@@ -116,6 +116,9 @@ import androidx.compose.material.icons.filled.Cancel
 import androidx.compose.material.icons.filled.Screenshot
 import androidx.compose.material.icons.filled.StayCurrentPortrait
 import androidx.compose.material.icons.filled.TouchApp
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.focusable
 import androidx.compose.ui.graphics.vector.ImageVector
 
 import androidx.compose.runtime.rememberUpdatedState
@@ -598,6 +601,7 @@ fun BackgroundTaskView(
         // 全屏预览
         if (state.isFullscreenMonitor) {
             val activity = context as? Activity
+            val virtualDisplayFocusRequester = remember { FocusRequester() }
 
             DisposableEffect(Unit) {
                 val window = activity?.window
@@ -623,6 +627,7 @@ fun BackgroundTaskView(
             }
 
             LaunchedEffect(Unit) {
+                virtualDisplayFocusRequester.requestFocus()
                 val current = activity?.resources?.configuration?.orientation
                 if (current != Configuration.ORIENTATION_LANDSCAPE) {
                     activity?.requestedOrientation =
@@ -635,6 +640,8 @@ fun BackgroundTaskView(
             Box(
                 modifier = Modifier
                     .fillMaxSize()
+                    .focusRequester(virtualDisplayFocusRequester)
+                    .focusable()
                     .background(Color.Black)
                     .pointerInput(Unit) {
                         awaitPointerEventScope {
@@ -650,7 +657,10 @@ fun BackgroundTaskView(
                                     bufferHeight = displayResolution.height
                                 ) { vx, vy ->
                                     when (event.type) {
-                                        PointerEventType.Press -> viewModel.onTouchDown(vx, vy)
+                                        PointerEventType.Press -> {
+                                            virtualDisplayFocusRequester.requestFocus()
+                                            viewModel.onTouchDown(vx, vy)
+                                        }
                                         PointerEventType.Move -> {
                                             if (change.pressed) {
                                                 viewModel.onTouchMove(vx, vy)
